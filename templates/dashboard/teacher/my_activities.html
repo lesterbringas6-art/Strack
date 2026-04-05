@@ -1,0 +1,236 @@
+{% extends "layout/base.html" %}
+
+{% block title %}My Activities - Teacher{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { 
+        font-family: 'Inter', sans-serif; 
+        background-color: #f8fafc; 
+        color: #1e293b; 
+    }
+
+    /* Glassmorphism Header & Filters */
+    .dashboard-header {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+
+    .filter-select {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 0.6rem 1rem;
+        font-weight: 500;
+        background-color: #fcfcfd;
+        transition: all 0.2s;
+    }
+
+    .filter-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Class Grouping Styling */
+    .class-group-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #475569;
+        margin: 2.5rem 0 1rem 0.5rem;
+        display: flex;
+        align-items: center;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .class-group-title i {
+        color: #4f46e5;
+        margin-right: 10px;
+    }
+
+    /* Table Card Styling */
+    .activity-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .table thead th {
+        background-color: #f8fafc;
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.95rem;
+    }
+
+    /* Custom Badges */
+    .badge-soft {
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .bg-soft-blue { background: #eff6ff; color: #1e40af; }
+    .bg-soft-green { background: #f0fdf4; color: #166534; }
+    .bg-soft-red { background: #fef2f2; color: #991b1b; }
+    .bg-soft-amber { background: #fffbeb; color: #92400e; }
+
+    /* Action Buttons */
+    .btn-view {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-view:hover {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .btn-create {
+        background: #4f46e5;
+        border: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+</style>
+
+<div class="container py-4">
+    <div class="dashboard-header d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-0">My Activities</h2>
+            <p class="text-muted small mb-0">Manage and track student progress</p>
+        </div>
+        
+        <div class="d-flex gap-3 align-items-center w-100 w-md-auto">
+            <div class="position-relative flex-grow-1">
+                <select class="form-select filter-select" id="classFilter" onchange="filterByClass()">
+                    <option value="all">All Classes</option>
+                    {% for class_name in activities_by_class.keys() %}
+                        <option value="{{ class_name|replace(' ', '-')|lower }}">{{ class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <a href="{{ url_for('teacher_create_activity') }}" class="btn btn-primary btn-create">
+                <i class="bi bi-plus-lg me-2"></i>New Activity
+            </a>
+        </div>
+    </div>
+
+    {% if not activities_by_class %}
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-journal-x display-1 text-light"></i>
+            <h4 class="fw-bold mt-3">No activities yet</h4>
+            <p class="text-muted">Start by creating your first activity for your students.</p>
+            <a href="{{ url_for('teacher_create_activity') }}" class="btn btn-primary rounded-pill px-4">Create Activity</a>
+        </div>
+    {% else %}
+        <div id="activitiesList">
+            {% for class_name, activities in activities_by_class.items() %}
+                <div class="class-section" data-class-id="{{ class_name|replace(' ', '-')|lower }}">
+                    <div class="class-group-title">
+                        <i class="bi bi-folder2-open"></i> {{ class_name }}
+                    </div>
+                    
+                    <div class="activity-card mb-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Activity Name</th>
+                                        <th>Type</th>
+                                        <th>Due Date</th>
+                                        <th class="text-center">Total Submissions</th>
+                                        <th class="text-center">Pending</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for activity in activities %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold text-dark">{{ activity.activity_name }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="badge-soft bg-soft-blue">
+                                                    {{ activity.activity_type.capitalize() }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="text-secondary small">
+                                                    <i class="bi bi-calendar3 me-1"></i> 
+                                                    {{ activity.due_date.strftime('%b %d, %Y') }}
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="fw-bold">{{ activity.submission_count }}</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge-soft {% if activity.pending_count > 0 %}bg-soft-amber{% else %}bg-light text-muted{% endif %}">
+                                                    {{ activity.pending_count }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if activity.status == 'open' %}
+                                                    <span class="badge-soft bg-soft-green">Open</span>
+                                                {% else %}
+                                                    <span class="badge-soft bg-soft-red">Closed</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="{{ url_for('teacher_activity_submissions', activity_id=activity.activity_id) }}" 
+                                                   class="btn btn-view btn-sm px-3">
+                                                    Review <i class="bi bi-arrow-right ms-1"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterByClass() {
+        const filterValue = document.getElementById('classFilter').value;
+        const sections = document.querySelectorAll('.class-section');
+        
+        sections.forEach(section => {
+            if (filterValue === 'all' || section.getAttribute('data-class-id') === filterValue) {
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

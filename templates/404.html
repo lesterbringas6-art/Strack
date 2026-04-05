@@ -1,0 +1,25 @@
+{% extends "layout/base.html" %}
+
+{% block title %}404 - Page Not Found{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h1 style="font-size: 4rem; color: #dc3545;">404</h1>
+                    <h2>Page Not Found</h2>
+                    <p class="text-muted mt-3">Sorry, the page you're looking for doesn't exist.</p>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                            ← Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "layout/base.html" %}
+
+{% block title %}My Classes - Student{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .header-section {
+        padding: 2.5rem 0;
+    }
+
+    /* Modern Class Card */
+    .class-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .class-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Student-specific Accent Color (Emerald/Green) */
+    .card-accent {
+        height: 8px;
+        background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .card-body {
+        padding: 1.75rem;
+        flex-grow: 1;
+    }
+
+    .class-title {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+
+    .teacher-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6366f1; /* Indigo to highlight the teacher */
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .class-description {
+        font-size: 0.9rem;
+        color: #64748b;
+        height: 3rem;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Activity Pill */
+    .activity-indicator {
+        background: #f1f5f9;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .activity-count {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .activity-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #94a3b8;
+    }
+
+    /* Primary Button Styling */
+    .btn-view {
+        background: #10b981;
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 0.75rem;
+        transition: 0.2s;
+        border: none;
+        width: 100%;
+        display: block;
+        text-align: center;
+    }
+
+    .btn-view:hover { 
+        background: #059669; 
+        color: white; 
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Enroll Button Styling */
+    .btn-enroll-main {
+        background: white;
+        color: #10b981;
+        border: 2px solid #10b981;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: all 0.2s;
+    }
+
+    .btn-enroll-main:hover {
+        background: #10b981;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 1rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="header-section d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-1">My Classes</h1>
+            <p class="text-muted mb-0">Manage your learning and track assignments.</p>
+        </div>
+        <a href="{{ url_for('student_enroll_class') }}" class="btn btn-enroll-main px-4 py-2">
+            <i class="bi bi-plus-circle me-2"></i>Enroll in Class
+        </a>
+    </div>
+
+    <div class="row">
+        {% if classes %}
+            {% for class in classes %}
+                <div class="col-xl-4 col-md-6 mb-4">
+                    <div class="class-card">
+                        <div class="card-accent"></div>
+                        <div class="card-body">
+                            <h5 class="class-title">{{ class.class_name }}</h5>
+                            
+                            <div class="teacher-name">
+                                <i class="bi bi-person-badge me-2"></i>
+                                {{ class.first_name }} {{ class.last_name }}
+                            </div>
+
+                            <p class="class-description">
+                                {{ class.description if class.description else 'Stay tuned for class updates and descriptions from your teacher.' }}
+                            </p>
+                            
+                            <div class="activity-indicator">
+                                <span class="activity-label">Total Tasks</span>
+                                <span class="stat-value text-total">{{ class.activity_count }}</span>
+                            </div>
+
+                            <a href="{{ url_for('student_class_activities', class_id=class.class_id) }}" class="btn btn-view text-decoration-none">
+                                <i class="bi bi-journal-text me-2"></i>View Activities
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 empty-state">
+                <div class="mb-4">
+                    <i class="bi bi-book text-light display-1" style="color: #e2e8f0 !important;"></i>
+                </div>
+                <h3 class="fw-bold">No enrolled classes</h3>
+                <p class="text-muted mx-auto" style="max-width: 400px;">
+                    It looks like you aren't enrolled in any classes yet. Grab a class code from your teacher to get started!
+                </p>
+                <a href="{{ url_for('student_enroll_class') }}" class="btn btn-view btn-lg rounded-pill px-5 mt-3 shadow" style="width: auto;">
+                    Join a Class
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

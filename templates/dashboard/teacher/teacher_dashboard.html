@@ -1,0 +1,193 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .welcome-header { margin-bottom: 2.5rem; }
+    .welcome-text { font-weight: 800; letter-spacing: -0.03em; color: #0f172a; }
+
+    /* Modern Stat Cards */
+    .stat-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        height: 100%;
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+
+    .icon-box {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    /* Soft Color Palette */
+    .bg-soft-primary { background: #eef2ff; color: #4f46e5; }
+    .bg-soft-success { background: #f0fdf4; color: #16a34a; }
+    .bg-soft-info { background: #f0f9ff; color: #0ea5e9; }
+    .bg-soft-warning { background: #fffbeb; color: #d97706; }
+
+    .stat-value { font-weight: 800; font-size: 1.75rem; line-height: 1; display: block; color: #0f172a; }
+    .stat-label { color: #64748b; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; margin-top: 4px; }
+
+    /* Action Grid */
+    .action-card {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem 1.5rem;
+        text-decoration: none !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+        transition: all 0.25s ease;
+        height: 100%;
+    }
+    .action-card:hover { 
+        background: #4f46e5; 
+        border-color: #4f46e5;
+        transform: scale(1.02);
+    }
+    .action-card:hover .action-icon, 
+    .action-card:hover .action-title, 
+    .action-card:hover .action-desc { 
+        color: white !important; 
+    }
+
+    .action-icon { font-size: 2.25rem; margin-bottom: 1.25rem; transition: 0.2s; }
+    .action-title { font-weight: 700; color: #1e293b; font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .action-desc { font-size: 0.9rem; color: #64748b; line-height: 1.4; }
+
+    .urgent-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #ef4444;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 50px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="welcome-header">
+        <h1 class="welcome-text display-5 mb-1">Welcome back, {{ session.user.first_name }}!</h1>
+        <p class="text-muted fs-5">Here's a snapshot of your classrooms and pending tasks.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="icon-box bg-soft-primary">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <div>
+                    <span class="stat-value">{{ stats.total_classes }}</span>
+                    <span class="stat-label">Classes</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="icon-box bg-soft-success">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <div>
+                    <span class="stat-value">{{ stats.total_activities }}</span>
+                    <span class="stat-label">Activities</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="icon-box bg-soft-info">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <span class="stat-value">{{ stats.total_students }}</span>
+                    <span class="stat-label">Students</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card position-relative shadow-sm border-start border-warning border-4">
+                {% if stats.pending_submissions > 0 %}
+                <span class="urgent-badge">ACTION NEEDED</span>
+                {% endif %}
+                <div class="icon-box bg-soft-warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <span class="stat-value text-warning">{{ stats.pending_submissions }}</span>
+                    <span class="stat-label">To Grade</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-4 text-dark">Teaching Toolkit</h4>
+    <div class="row g-4">
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_create_class') }}" class="action-card">
+                <i class="bi bi-plus-circle-dotted action-icon text-success"></i>
+                <div class="action-title">Create Class</div>
+                <div class="action-desc">Open a new room for students to join.</div>
+            </a>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_create_activity') }}" class="action-card">
+                <i class="bi bi-file-earmark-plus action-icon text-primary"></i>
+                <div class="action-title">New Activity</div>
+                <div class="action-desc">Post new work, quizzes, or assignments.</div>
+            </a>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_my_activities') }}" class="action-card">
+                <i class="bi bi-list-check action-icon text-info"></i>
+                <div class="action-title">Manage Activities</div>
+                <div class="action-desc">Edit current tasks and check status.</div>
+            </a>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_grade_submissions') }}" class="action-card">
+                <i class="bi bi-pencil-square action-icon text-warning"></i>
+                <div class="action-title">Grade Submissions</div>
+                <div class="action-desc">Review turn-ins and provide feedback.</div>
+            </a>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_my_classes') }}" class="action-card">
+                <i class="bi bi-mortarboard action-icon text-secondary"></i>
+                <div class="action-title">Class Rosters</div>
+                <div class="action-desc">Manage student lists and class codes.</div>
+            </a>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <a href="{{ url_for('teacher_generate_report') }}" class="action-card">
+                <i class="bi bi-bar-chart-line action-icon text-danger"></i>
+                <div class="action-title">Performance Reports</div>
+                <div class="action-desc">Export data and analyze class trends.</div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

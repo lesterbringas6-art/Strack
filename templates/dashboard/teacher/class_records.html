@@ -1,0 +1,79 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Student Records - {{ class_info.class_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">📊 Student Records: {{ class_info.class_name }}</h1>
+            <p class="text-muted">Class Code: <strong>{{ class_info.class_code }}</strong></p>
+        </div>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Activity Performance: {{ activity.activity_name }}</h6>
+            <span class="badge bg-primary">Due: {{ activity.due_date.strftime('%Y-%m-%d') }}</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Submission Status</th>
+                            <th>Submitted At</th>
+                            <th>Grade (100)</th>
+                            <th>Graded By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in student_records %}
+                        <tr>
+                            <td>
+                                <strong>{{ record.last_name }}, {{ record.first_name }}</strong>
+                            </td>
+                            <td>{{ record.email }}</td>
+                            <td>
+                                {% if record.submission_id %}
+                                    <span class="badge bg-success">Submitted</span>
+                                    {% if record.file_submission %}
+                                        <i class="bi bi-file-earmark-check" title="File attached"></i>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-danger">Missing</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ record.submitted_at.strftime('%Y-%m-%d %H:%M') if record.submitted_at else '—' }}
+                            </td>
+                            <td>
+                                {% if record.grade %}
+                                    <span class="fw-bold text-primary">{{ record.grade }}%</span>
+                                {% elif record.submission_id %}
+                                    <span class="text-warning">Pending Grade</span>
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.graded_by_name if record.graded_by_name else '—' }}</td>
+                            <td>
+                                {% if record.submission_id %}
+                                    <a href="{{ url_for('view_submission', id=record.submission_id) }}" class="btn btn-sm btn-primary">Review</a>
+                                {% else %}
+                                    <button class="btn btn-sm btn-secondary" disabled>No Entry</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

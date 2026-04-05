@@ -1,0 +1,240 @@
+{% extends "layout/base.html" %}
+
+{% block title %}My Activities{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        background-color: #fdfdfd; 
+        color: #0f172a; 
+    }
+
+    .header-section { padding: 3rem 0 2rem 0; }
+    
+    /* Minimalist Selects */
+    .filter-select {
+        background-color: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #64748b;
+        transition: all 0.2s;
+        cursor: pointer;
+        outline: none;
+    }
+    .filter-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+
+    /* Class Card - Floating Style */
+    .class-group-card {
+        background: white;
+        border: 1px solid #f1f5f9;
+        border-radius: 24px;
+        margin-bottom: 2.5rem;
+        transition: transform 0.2s;
+    }
+
+    .class-header {
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .class-title { 
+        font-weight: 700; 
+        font-size: 1.25rem; 
+        letter-spacing: -0.02em;
+    }
+
+    /* Activity Rows - Ultra Clean */
+    .activity-row {
+        padding: 1.25rem 2rem;
+        border-top: 1px solid #f8fafc;
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .activity-row:hover { background-color: #fafafa; }
+
+    .activity-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 1.2rem;
+    }
+
+    .activity-title { font-weight: 600; font-size: 1rem; color: #1e293b; display: block; }
+    .activity-meta { font-size: 0.85rem; color: #94a3b8; margin-top: 2px; }
+
+    /* Status Indicators */
+    .status-dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+    .dot-pending { background-color: #ef4444; }
+    .dot-submitted { background-color: #3b82f6; }
+    .dot-graded { background-color: #10b981; }
+
+    .status-text {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .btn-action {
+        padding: 0.6rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.2s;
+        border: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 6rem 1rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="header-section">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="fw-bold mb-1">My Activities</h1>
+                <p class="text-muted mb-0">Manage your course assignments and deadlines.</p>
+            </div>
+            <div class="col-lg-6 mt-3 mt-lg-0 d-flex justify-content-lg-end gap-2">
+                <select id="classFilter" class="filter-select">
+                    <option value="all">All Courses</option>
+                    {% for class_name in activities_by_class.keys() %}
+                        <option value="{{ class_name|striptags }}">{{ class_name }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="graded">Graded</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    {% if not activities_by_class %}
+        <div class="empty-state">
+            <div class="activity-icon mx-auto mb-4" style="width: 80px; height: 80px;">
+                <i class="bi bi-folder2-open fs-2"></i>
+            </div>
+            <h3 class="fw-bold">All clear!</h3>
+            <p class="text-muted">No activities found for your current enrollments.</p>
+            <a href="{{ url_for('student_my_classes') }}" class="btn btn-primary btn-action mt-2">Browse Classes</a>
+        </div>
+    {% else %}
+        {% for class_name, activities in activities_by_class.items() %}
+            <div class="class-group-card shadow-sm-hover" data-class-name="{{ class_name|striptags }}">
+                <div class="class-header">
+                    <h2 class="class-title">{{ class_name }}</h2>
+                    <span class="text-muted small fw-medium">{{ activities|length }} items</span>
+                </div>
+                
+                <div class="card-body p-0">
+                    {% for activity in activities %}
+                        <div class="activity-row" data-status="{{ activity.status|lower }}">
+                            <div class="activity-icon">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+
+                            <div class="activity-info">
+                                <span class="activity-title">{{ activity.activity_name }}</span>
+                                <div class="activity-meta">
+                                    <span class="me-3"><i class="bi bi-calendar3 me-1"></i>{{ activity.due_date.strftime('%d %b') }}</span>
+                                    <span><i class="bi bi-person me-1"></i>{{ activity.teacher_name }}</span>
+                                </div>
+                            </div>
+
+                            <div class="d-none d-md-block px-4">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-dot dot-{{ activity.status|lower }}"></span>
+                                    <span class="status-text text-{{ activity.status|lower }}">{{ activity.status }}</span>
+                                </div>
+                                {% if activity.grade %}
+                                    <div class="mt-1 fw-bold text-success" style="font-size: 0.9rem;">{{ activity.grade }}/100</div>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <a href="{{ url_for('student_submit_activity', activity_id=activity.activity_id) }}" 
+                                   class="btn {% if activity.status == 'pending' %}btn-success{% else %}btn-light{% endif %} btn-action">
+                                    {{ 'Open' if activity.status == 'pending' else 'Review' }}
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const classFilter = document.getElementById('classFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const classCards = document.querySelectorAll('.class-group-card');
+
+    function filterContent() {
+        const classVal = classFilter.value;
+        const statusVal = statusFilter.value;
+
+        classCards.forEach(card => {
+            const activities = card.querySelectorAll('.activity-row');
+            const className = card.getAttribute('data-class-name');
+            let visibleActivitiesInCard = 0;
+
+            // Step 1: Filter individual activities within the card
+            activities.forEach(row => {
+                const activityStatus = row.getAttribute('data-status');
+                
+                const classMatch = (classVal === 'all' || classVal === className);
+                const statusMatch = (statusVal === 'all' || statusVal === activityStatus);
+
+                if (classMatch && statusMatch) {
+                    row.style.display = 'grid';
+                    visibleActivitiesInCard++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Step 2: Show/Hide the entire card based on visibility
+            if (visibleActivitiesInCard > 0) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    classFilter.addEventListener('change', filterContent);
+    statusFilter.addEventListener('change', filterContent);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Grade Submissions - Teacher{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .page-title { font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+
+    /* Modern Grading Card */
+    .grading-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        transition: transform 0.2s;
+    }
+
+    .student-header {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .student-name { font-weight: 700; color: #1e293b; margin: 0; }
+    .activity-tag { font-size: 0.75rem; color: #64748b; font-weight: 500; text-transform: uppercase; }
+
+    /* Work Preview Area */
+    .submission-content {
+        background: #fcfcfd;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #f1f5f9;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #334155;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    /* File Download Button */
+    .file-attachment {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #1e40af;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .file-attachment:hover { background: #dbeafe; color: #1e3a8a; }
+
+    /* Form Controls */
+    .grade-input-group {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .form-label { font-weight: 700; font-size: 0.85rem; color: #475569; text-transform: uppercase; }
+
+    .grade-control {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #4f46e5;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .feedback-control { border-radius: 12px; padding: 10px; font-size: 0.9rem; }
+
+    .btn-submit-grade {
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        transition: all 0.2s;
+    }
+    .btn-submit-grade:hover { background: #059669; transform: translateY(-1px); }
+
+    .empty-state-icon { font-size: 4rem; color: #e2e8f0; }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="page-title mb-1">Grade Submissions</h1>
+            <p class="text-muted">Review student work and provide constructive feedback.</p>
+        </div>
+        <div class="badge bg-soft-primary text-primary p-2 px-3 rounded-pill fw-bold border">
+            <i class="bi bi-inbox me-1"></i> {{ submissions|length }} Pending
+        </div>
+    </div>
+
+    {% if submissions %}
+        <div class="row">
+            {% for submission in submissions %}
+                <div class="col-xl-6 mb-4">
+                    <div class="grading-card">
+                        <div class="student-header">
+                            <div>
+                                <h5 class="student-name">{{ submission.first_name }} {{ submission.last_name }}</h5>
+                                <span class="activity-tag">{{ submission.activity_name }} <i class="bi bi-dot"></i> {{ submission.class_name }}</span>
+                            </div>
+                            <i class="bi bi-person-circle fs-3 text-light"></i>
+                        </div>
+
+                        <div class="card-body">
+                            {% if submission.text_submission %}
+                                <div class="mb-4">
+                                    <label class="form-label"><i class="bi bi-chat-left-text me-2"></i>Text Submission</label>
+                                    <div class="submission-content">
+                                        {{ submission.text_submission }}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if submission.file_submission %}
+                                <div class="mb-4">
+                                    <label class="form-label"><i class="bi bi-paperclip me-2"></i>Attachment</label>
+                                    <a href="{{ url_for('download_file', filename=submission.file_submission) }}" class="file-attachment">
+                                        <i class="bi bi-file-earmark-arrow-down fs-4 me-3"></i>
+                                        <div class="overflow-hidden">
+                                            <div class="text-truncate" style="max-width: 250px;">{{ submission.file_submission }}</div>
+                                            <div class="small fw-normal opacity-75">Click to download and review</div>
+                                        </div>
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="grade-input-group">
+                            <form method="POST">
+                                <input type="hidden" name="submission_id" value="{{ submission.submission_id }}">
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Score / 100</label>
+                                        <input type="number" class="form-control grade-control" name="grade" 
+                                               placeholder="--" min="0" max="100" step="0.5" required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label">Feedback</label>
+                                        <textarea class="form-control feedback-control" name="feedback" rows="2" 
+                                                  placeholder="Well done! Keep up the good work..."></textarea>
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <button type="submit" class="btn btn-submit-grade w-100">
+                                            <i class="bi bi-check2-circle me-2"></i> Confirm and Release Grade
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm mt-4">
+            <i class="bi bi-check-all empty-state-icon"></i>
+            <h4 class="fw-bold mt-3">All Caught Up!</h4>
+            <p class="text-muted">Every submission has been graded. Time for a coffee break? ☕</p>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-primary rounded-pill px-4 mt-2">Back to Dashboard</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

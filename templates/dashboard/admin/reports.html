@@ -1,0 +1,112 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Reports - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">📊 System Reports</h1>
+
+    <div class="row">
+        <!-- Completion Rate -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Activity Completion Rate</h5>
+                </div>
+                <div class="card-body">
+                    {% if completion_data.total_expected > 0 %}
+                        {% set completion_rate = (completion_data.submitted / completion_data.total_expected * 100) if completion_data.total_expected > 0 else 0 %}
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-success" style="width: auto">
+                                {{ "%.1f"|format(completion_rate) }}%
+                            </div>
+                        </div>
+                        <p class="text-muted">{{ completion_data.submitted }} out of {{ completion_data.total_expected }} expected submissions</p>
+                    {% else %}
+                        <p class="text-muted">No submissions yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Late Submissions -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Late Submissions</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-warning">{{ late_data.late_count }}</h3>
+                    <p class="text-muted">Submissions submitted after due date</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Average Grades Per Class -->
+    <div class="row">
+        <div class="col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Average Grades Per Class</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Average Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if grade_data %}
+                                    {% for grade in grade_data %}
+                                        <tr>
+                                            <td>{{ grade.class_name }}</td>
+                                            <td>
+                                                <strong>{{ "%.2f"|format(grade.avg_grade) }}/100</strong>
+                                                <div class="progress mt-2">
+                                                    <div class="progress-bar" 
+                                                         style="width: auto">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">No grades available</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <button class="btn btn-success me-2" onclick="window.print()">
+                        🖨️ Print Report
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportPDF()">
+                        📄 Export as PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportPDF() {
+    alert('PDF export functionality would be implemented here');
+}
+</script>
+{% endblock %}

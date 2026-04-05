@@ -1,0 +1,96 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Submissions Overview - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">📤 Submissions Overview</h1>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search student..." value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="activity">
+                        <option value="">Filter by Activity</option>
+                        {% for activity in activities %}
+                            <option value="{{ activity.activity_id }}" {% if activity_filter == activity.activity_id|string %}selected{% endif %}>
+                                {{ activity.activity_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="class">
+                        <option value="">Filter by Class</option>
+                        {% for class in classes %}
+                            <option value="{{ class.class_id }}" {% if class_filter == class.class_id|string %}selected{% endif %}>
+                                {{ class.class_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Submissions Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Activity</th>
+                        <th>Teacher</th>
+                        <th>Submitted</th>
+                        <th>Grade</th>
+                        <th>Feedback</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if submissions %}
+                        {% for submission in submissions %}
+                            <tr>
+                                <td><strong>{{ submission.first_name }} {{ submission.last_name }}</strong></td>
+                                <td>{{ submission.class_name }}</td>
+                                <td>{{ submission.activity_name }}</td>
+                                <td>{{ submission.teacher_name }}</td>
+                                <td>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if submission.grade %}
+                                        <span class="badge bg-success">{{ submission.grade }}/100</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Not Graded</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ submission.feedback[:30] if submission.feedback else 'N/A' }}</td>
+                                <td>
+                                    {% if submission.text_submission %}
+                                        <span class="badge bg-info">Text</span>
+                                    {% endif %}
+                                    {% if submission.file_submission %}
+                                        <span class="badge bg-secondary">{{ submission.file_type }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No submissions found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

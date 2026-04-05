@@ -1,0 +1,74 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Classes Overview - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">🏫 Classes Overview</h1>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search class..." value="{{ search }}">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="teacher">
+                        <option value="">Filter by Teacher</option>
+                        {% for teacher in teachers %}
+                            <option value="{{ teacher.user_id }}" {% if teacher_filter == teacher.user_id|string %}selected{% endif %}>
+                                {{ teacher.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Classes Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Class Name</th>
+                        <th>Class Code</th>
+                        <th>Teacher</th>
+                        <th>Description</th>
+                        <th>Students</th>
+                        <th>Activities</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if classes %}
+                        {% for class in classes %}
+                            <tr>
+                                <td><strong>{{ class.class_name }}</strong></td>
+                                <td><code>{{ class.class_code }}</code></td>
+                                <td>{{ class.first_name }} {{ class.last_name }}</td>
+                                <td>{{ class.description[:40] if class.description else 'N/A' }}</td>
+                                <td><span class="badge bg-info">{{ class.student_count }}</span></td>
+                                <td><span class="badge bg-primary">{{ class.activity_count }}</span></td>
+                                <td>
+                                    <a href="{{ url_for('admin_class_students', class_id=class.class_id) }}" 
+                                       class="btn btn-sm btn-info">View Students</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No classes found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

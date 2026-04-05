@@ -1,0 +1,98 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Admin Dashboard - Student Activity Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="mb-4">👑 Admin Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Users</h5>
+                    <h2 class="stat-number">{{ stats.total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Teachers</h5>
+                    <h2 class="stat-number">{{ stats.total_teachers }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <h2 class="stat-number">{{ stats.total_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Classes</h5>
+                    <h2 class="stat-number">{{ stats.total_classes }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Activities</h5>
+                    <h2 class="stat-number">{{ stats.total_activities }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Submissions</h5>
+                    <h2 class="stat-number">{{ stats.total_submissions }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="row">
+        <div class="col-md-12">
+            <h3 class="mb-3">Quick Navigation</h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('admin_activities_overview') }}" class="btn btn-primary btn-lg w-100">
+                📋 Activities Overview
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('admin_submissions_overview') }}" class="btn btn-info btn-lg w-100">
+                📤 Submissions Overview
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('admin_classes_overview') }}" class="btn btn-success btn-lg w-100">
+                🏫 Classes Overview
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('admin_reports') }}" class="btn btn-warning btn-lg w-100">
+                📊 Reports
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

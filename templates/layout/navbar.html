@@ -1,0 +1,304 @@
+<style>
+    :root {
+        --nav-bg: rgba(32, 31, 31, 0.9);
+        --accent-purple: #764ba2;
+        --text-dark: #fcfeff;
+    }
+
+    /* Main Container */
+    .nav-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--nav-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 1rem 2.50rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Mobile Toggle Button - Moved to left via order if needed */
+    .mobile-nav-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--text-dark);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 5px;
+        margin-right: 15px; /* Space between toggle and logo */
+    }
+
+    /* Brand & User Grouping */
+    .brand-group {
+        display: flex;
+        flex-direction: column;
+        margin-right: 20px;
+        z-index: 1001;
+    }
+
+    .nav-brand {
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--text-dark);
+        text-decoration: none;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .brand-user-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+        padding-left: 28px;
+    }
+
+    .brand-username {
+        color: rgba(252, 254, 255, 0.7);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .brand-role-badge {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: var(--accent-purple);
+        background: rgba(118, 75, 162, 0.15);
+        padding: 1px 6px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+    }
+
+    /* Desktop Links */
+    .nav-links-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        gap: 10px;
+        flex-grow: 1;
+    }
+
+    .nav-link-item {
+        color: var(--text-dark);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .nav-link-item:hover {
+        background: rgba(118, 75, 162, 0.1);
+        color: var(--accent-purple);
+    }
+
+    /* Dropdown Logic */
+    .nav-dropdown { position: relative; }
+    .nav-dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        display: none;
+        background: #1e1e1e;
+        min-width: 180px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        padding: 8px;
+        z-index: 1001;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+
+    .dropdown-option {
+        display: block;
+        padding: 10px 12px;
+        color: var(--text-dark);
+        text-decoration: none;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    .dropdown-option:hover {
+        background: var(--accent-purple);
+        color: white;
+    }
+
+    /* Right Section */
+    .nav-auth-section { margin-left: auto; z-index: 1001; }
+    .logout-btn {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c !important;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: 1px solid rgba(231, 76, 60, 0.2);
+    }
+
+    .logout-btn:hover {
+        background: #e74c3c;
+        color: white !important;
+    }
+
+    /* RESPONSIVE BREAKPOINT */
+    @media (max-width: 1024px) {
+        .nav-wrapper { padding: 1rem 1.2rem; justify-content: flex-start; }
+        
+        .mobile-nav-toggle { display: block; }
+
+        .nav-links-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #1a1a1a;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 5px;
+            display: none;
+            border-bottom: 2px solid var(--accent-purple);
+        }
+
+        .nav-links-container.active { display: flex; }
+
+        .nav-link-item { width: 100%; display: block; padding: 12px; }
+
+        .nav-dropdown-menu {
+            position: static;
+            background: rgba(255,255,255,0.05);
+            box-shadow: none;
+            width: 100%;
+        }
+        
+        .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+
+        .nav-auth-section { margin-left: auto; }
+    }
+
+    @media (max-width: 480px) {
+        .brand-user-info { display: none; }
+        .nav-brand span:last-child { font-size: 0.9rem; } /* Shrink text slightly */
+    }
+</style>
+
+<div class="nav-wrapper">
+    <button class="mobile-nav-toggle" id="mobile-toggle">☰</button>
+
+    <div class="brand-group">
+        <a href="/dashboard" class="nav-brand">
+            <span>📚</span> <span>Student Tracker</span>
+        </a>
+        <div class="brand-user-info">
+            <span class="brand-username">{{ session.user.first_name }}</span>
+            <span class="brand-role-badge">{{ session.role }}</span>
+        </div>
+    </div>
+
+    <ul class="nav-links-container" id="nav-menu">
+        {% if session.role == 'admin' %}
+            <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link-item">Dashboard</a></li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Activities ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('admin_activities_overview') }}" class="dropdown-option">Overview</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Submissions ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('admin_submissions_overview') }}" class="dropdown-option">Overview</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Classes ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('admin_classes_overview') }}" class="dropdown-option">Overview</a>
+                </div>
+            </li>
+            <li><a href="{{ url_for('admin_reports') }}" class="nav-link-item">Reports</a></li>
+
+        {% elif session.role == 'teacher' %}
+            <li><a href="{{ url_for('teacher_dashboard') }}" class="nav-link-item">Dashboard</a></li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Classes ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('teacher_my_classes') }}" class="dropdown-option">My Classes</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Activities ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('teacher_my_activities') }}" class="dropdown-option">My Activities</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Submissions ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('teacher_grade_submissions') }}" class="dropdown-option">Grade Work</a>
+                </div>
+            </li>
+            <li><a href="{{ url_for('teacher_generate_report') }}" class="nav-link-item">Reports</a></li>
+
+        {% elif session.role == 'student' %}
+            <li><a href="{{ url_for('student_dashboard') }}" class="nav-link-item">Dashboard</a></li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">My Classes ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('student_my_classes') }}" class="dropdown-option">View Classes</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Grades ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('student_my_grades') }}" class="dropdown-option">View Grades</a>
+                </div>
+            </li>
+            <li class="nav-dropdown">
+                <span class="nav-link-item">Activities ▾</span>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('student_my_activities') }}" class="dropdown-option">View Activities</a>
+                </div>
+            </li>
+            <li><a href="{{ url_for('student_profile') }}" class="nav-link-item">Profile</a></li>
+        {% endif %}
+    </ul>
+
+    <div class="nav-auth-section">
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<script>
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const navMenu = document.getElementById('nav-menu');
+
+    mobileToggle.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+        mobileToggle.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!navMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+            navMenu.classList.remove('active');
+            mobileToggle.textContent = '☰';
+        }
+    });
+</script>

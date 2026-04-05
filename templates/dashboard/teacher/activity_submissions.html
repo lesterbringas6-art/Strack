@@ -1,0 +1,218 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Activity Submissions - Teacher{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .btn-back {
+        color: #64748b;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-back:hover { color: #4f46e5; transform: translateX(-4px); }
+
+    .page-header { margin-bottom: 2rem; }
+    .page-title { font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+
+    /* Modern Table Card */
+    .table-container {
+        background: white;
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .table { margin-bottom: 0; }
+    .table thead th {
+        background-color: #fcfcfd;
+        border-bottom: 1px solid #f1f5f9;
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Student Avatar */
+    .avatar-circle {
+        width: 38px;
+        height: 38px;
+        background: #eef2ff;
+        color: #4f46e5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    /* Status Badges */
+    .badge-soft-success { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
+    .badge-soft-warning { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+    .badge-soft-info { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
+    .badge-pill { border-radius: 30px; padding: 0.5em 1em; font-weight: 600; }
+
+    /* Action Buttons */
+    .btn-action {
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.2s;
+    }
+
+    /* Modal Styling */
+    .modal-content { border-radius: 24px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1); }
+    .modal-header { border-bottom: 1px solid #f1f5f9; padding: 1.5rem 2rem; }
+    .modal-body { padding: 2rem; color: #475569; line-height: 1.7; }
+</style>
+
+<div class="container py-5">
+    <div class="mb-3">
+        <a href="{{ url_for('teacher_my_activities') }}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Back to My Activities
+        </a>
+    </div>
+
+    <div class="page-header">
+        <h1 class="page-title">{{ activity.activity_name }}</h1>
+        <p class="text-muted">Reviewing all student turn-ins and grading status.</p>
+    </div>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Submission Date</th>
+                        <th>Format</th>
+                        <th>Grade Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if submissions %}
+                        {% for submission in submissions %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-circle">
+                                            {{ submission.first_name[0] }}{{ submission.last_name[0] }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ submission.first_name }} {{ submission.last_name }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-dark fw-medium">
+                                        {{ submission.submitted_at.strftime('%b %d, %Y') }}
+                                    </div>
+                                    <div class="text-muted small">
+                                        {{ submission.submitted_at.strftime('%I:%M %p') }}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if submission.text_submission %}
+                                        <span class="badge badge-soft-info badge-pill me-1">
+                                            <i class="bi bi-text-left me-1"></i> Text
+                                        </span>
+                                    {% endif %}
+                                    {% if submission.file_submission %}
+                                        <span class="badge badge-soft-info badge-pill">
+                                            <i class="bi bi-file-earmark-arrow-up me-1"></i> File
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.grade %}
+                                        <span class="badge badge-soft-success badge-pill">
+                                            <i class="bi bi-check-circle-fill me-1"></i> {{ submission.grade }}/100
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-soft-warning badge-pill">
+                                            <i class="bi bi-clock-history me-1"></i> Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        {% if submission.text_submission %}
+                                            <button class="btn btn-light btn-action" data-bs-toggle="modal" 
+                                                    data-bs-target="#viewModal{{ submission.submission_id }}">
+                                                <i class="bi bi-eye"></i> View
+                                            </button>
+                                        {% endif %}
+                                        
+                                        {% if submission.file_submission %}
+                                            <a href="{{ url_for('download_file', filename=submission.file_submission) }}" 
+                                               class="btn btn-outline-primary btn-action">
+                                                <i class="bi bi-download"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        <a href="{{ url_for('teacher_grade_submissions') }}?search={{ submission.first_name }}" 
+                                           class="btn btn-primary btn-action">
+                                            Grade
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% if submission.text_submission %}
+                                <div class="modal fade" id="viewModal{{ submission.submission_id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <div>
+                                                    <h5 class="fw-bold mb-0">{{ submission.first_name }} {{ submission.last_name }}</h5>
+                                                    <small class="text-muted">Submitted on {{ submission.submitted_at.strftime('%Y-%m-%d') }}</small>
+                                                </div>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="p-3 bg-light rounded-4">
+                                                    {{ submission.text_submission }}
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-inbox text-light display-1 d-block mb-3"></i>
+                                <p class="text-muted fw-medium">No students have submitted yet.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Submit Activity{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --zinc-50: #fafafa;
+        --zinc-100: #f4f4f5;
+        --zinc-200: #e4e4e7;
+        --zinc-500: #71717a;
+        --zinc-900: #18181b;
+        --indigo-600: #4f46e5;
+        --indigo-700: #4338ca;
+    }
+
+    body { background-color: var(--zinc-50); }
+
+    .glass-card {
+        background: white;
+        border: 1px solid var(--zinc-200);
+        border-radius: 16px;
+        transition: transform 0.2s ease;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid var(--zinc-200);
+        padding: 0.75rem 1rem;
+        background-color: var(--zinc-50);
+    }
+
+    .form-control:focus {
+        border-color: var(--indigo-600);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        background-color: white;
+    }
+
+    .btn-modern-primary {
+        background-color: var(--zinc-900);
+        color: white;
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        border: none;
+    }
+
+    .btn-modern-primary:hover {
+        background-color: #000;
+        color: white;
+    }
+
+    .btn-modern-ghost {
+        color: var(--zinc-500);
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.2s;
+    }
+
+    .btn-modern-ghost:hover { color: var(--zinc-900); }
+
+    .type-badge {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 4px 12px;
+        border-radius: 100px;
+        background: var(--zinc-100);
+        color: var(--zinc-500);
+        font-weight: 600;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            
+            <div class="mb-4">
+                <a href="{{ url_for('student_my_activities') }}" class="btn-modern-ghost">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back to Activities
+                </a>
+            </div>
+
+            <div class="glass-card p-4 p-md-5">
+                <header class="mb-5">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="type-badge">
+                            {% if activity.submission_type == 'text' %} Text Submission
+                            {% elif activity.submission_type == 'file' %} File Submission
+                            {% else %} Text & File Submission {% endif %}
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-zinc-900 mb-1">{{ activity.activity_name }}</h2>
+                    <p class="text-muted small">
+                        <svg width="14" height="14" class="me-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Due on {{ activity.due_date.strftime('%B %d, %Y • %I:%M %p') }}
+                    </p>
+                    
+                    <hr class="my-4 opacity-25">
+                    
+                    <h6 class="text-uppercase fw-bold small text-muted mb-2">Instructions</h6>
+                    <p class="text-secondary leading-relaxed">{{ activity.description }}</p>
+                </header>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% if activity.submission_type in ['text', 'both'] %}
+                        <div class="mb-4">
+                            <label for="text_submission" class="form-label fw-semibold">Your Response</label>
+                            <textarea class="form-control" id="text_submission" name="text_submission" 
+                                      rows="8" placeholder="Type your answer here...">{% if submission %}{{ submission.text_submission }}{% endif %}</textarea>
+                        </div>
+                    {% endif %}
+
+                    {% if activity.submission_type in ['file', 'both'] %}
+                        <div class="mb-4">
+                            <label for="file_submission" class="form-label fw-semibold">Attachments</label>
+                            <div class="p-3 border rounded-3 bg-light">
+                                <input type="file" class="form-control mb-2" id="file_submission" name="file_submission"
+                                       accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.mp4,.avi,.mov,.html">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <small class="text-muted">Max file size: 100 MB</small>
+                                    {% if submission and submission.file_submission %}
+                                        <span class="badge bg-white text-zinc-900 border">Current: {{ submission.file_submission }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center gap-2 mb-4 text-muted small p-2">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Your previous submission will be replaced upon saving.</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-8">
+                            <button type="submit" class="btn btn-modern-primary  bg-success w-100">
+                                {% if submission %}Update Submission{% else %}Confirm Submission{% endif %}
+                            </button>
+                        </div>
+                        <div class="col-sm-4">
+                            <a href="{{ url_for('student_my_activities') }}" class="btn btn-outline-secondary w-100 border-0 py-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

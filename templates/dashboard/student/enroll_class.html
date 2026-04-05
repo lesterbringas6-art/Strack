@@ -1,0 +1,155 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Enroll Class - Student{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .enroll-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modern-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        max-width: 450px;
+        width: 100%;
+    }
+
+    .icon-circle {
+        width: 64px;
+        height: 64px;
+        background: #ecfdf5;
+        color: #10b981;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin: 0 auto 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .modern-input {
+        background: #f1f5f9;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: 4px;
+        text-align: center;
+        transition: all 0.2s;
+    }
+
+    .modern-input:focus {
+        background: white;
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        outline: none;
+    }
+
+    .btn-enroll {
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem;
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.2s;
+        margin-top: 1rem;
+    }
+
+    .btn-enroll:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-cancel {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .btn-cancel:hover {
+        color: #64748b;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 2rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .info-box p {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
+        line-height: 1.5;
+    }
+</style>
+
+<div class="container enroll-container">
+    <div class="modern-card text-center">
+        <div class="icon-circle">
+            <i class="bi bi-plus-lg"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Join a Class</h2>
+        <p class="text-muted mb-4">Enter the code provided by your teacher to get started.</p>
+
+        <form method="POST" action="{{ url_for('student_enroll_class') }}">
+            <div class="mb-4 text-start">
+                <label for="class_code" class="form-label d-block text-center">Class Invite Code</label>
+                <input type="text" 
+                       class="form-control modern-input" 
+                       id="class_code" 
+                       name="class_code" 
+                       placeholder="" 
+                       required 
+                       maxlength="6" 
+                       style="text-transform: uppercase;"
+                       autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-enroll mb-3">
+                Enroll Now
+            </button>
+            
+            <div>
+                <a href="{{ url_for('student_my_classes') }}" class="btn-cancel">
+                    Take me back
+                </a>
+            </div>
+        </form>
+
+        <div class="info-box">
+            <p>
+                <i class="bi bi-info-circle me-1 text-primary"></i> 
+                Class codes are 6 characters long and include a mix of letters and numbers.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

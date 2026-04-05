@@ -1,0 +1,192 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Create Activity - Teacher{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+
+    .form-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        padding: 2.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-label i {
+        margin-right: 8px;
+        color: #4f46e5;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 0.75rem 1rem;
+        background-color: #fcfcfd;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        background-color: white;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+        font-size: 0.95rem;
+        color: #64748b;
+        margin-bottom: 2rem;
+    }
+
+    .btn-create {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 0.8rem 2rem;
+        font-weight: 700;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-create:hover {
+        background: #4338ca;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #64748b;
+        border: none;
+        border-radius: 14px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    /* Floating visual for the activity type */
+    .type-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="form-card">
+                <div class="text-center mb-4">
+                    <h2 class="section-title">Create Activity</h2>
+                    <p class="section-subtitle">Set up a new task or assessment for your students.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('teacher_create_activity') }}">
+                    <div class="mb-4">
+                        <label for="activity_name" class="form-label">
+                            <i class="bi bi-pencil-square"></i> Activity Name
+                        </label>
+                        <input type="text" class="form-control" id="activity_name" name="activity_name" 
+                               placeholder="e.g., Midterm Project" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-justify-left"></i> Description
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Provide instructions for your students..."></textarea>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="activity_type" class="form-label">
+                                <i class="bi bi-bookmark-star"></i> Type
+                            </label>
+                            <select class="form-select" id="activity_type" name="activity_type" required>
+                                <option value="" selected disabled>Choose type</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="quiz">Quiz</option>
+                                <option value="project">Project</option>
+                                <option value="exam">Exam</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="class_id" class="form-label">
+                                <i class="bi bi-people"></i> Assign to Class
+                            </label>
+                            <select class="form-select" id="class_id" name="class_id" required>
+                                <option value="">Select class</option>
+                                {% for class in classes %}
+                                    <option value="{{ class.class_id }}">{{ class.class_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="due_date" class="form-label">
+                                <i class="bi bi-calendar-event"></i> Due Date
+                            </label>
+                            <input type="datetime-local" class="form-control" id="due_date" name="due_date" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="submission_type" class="form-label">
+                                <i class="bi bi-cloud-upload"></i> Submission
+                            </label>
+                            <select class="form-select" id="submission_type" name="submission_type" required>
+                                <option value="text">Text Only</option>
+                                <option value="file">File Only</option>
+                                <option value="both" selected>Text & File</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-top: 1px solid #e2e8f0;">
+
+                    <div class="d-flex flex-column gap-3">
+                        <button type="submit" class="btn btn-create w-100 py-3">
+                            <i class="bi bi-plus-circle me-2"></i> Create Activity
+                        </button>
+                        <a href="{{ url_for('teacher_my_activities') }}" class="btn btn-cancel w-100 py-3 text-center text-decoration-none">
+                            Go Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+            <p class="text-center mt-4 text-muted small">
+                <i class="bi bi-info-circle me-1"></i> 
+                Students will be notified as soon as you publish this activity.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
